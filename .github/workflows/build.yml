@@ -7,23 +7,17 @@ on:
   pull_request:
 
 jobs:
-  linux:
-    name: "Linux"
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
     permissions:
       contents: read
       actions: read
     uses: Malix-Labs/dotfiles/.github/workflows/build.yml@main
+    with:
+      runs-on: ${{ matrix.os }}
     secrets: inherit
-
-  darwin:
-    name: "macOS"
-    runs-on: macos-latest
-    permissions:
-      contents: read
-      actions: read
-    env:
-      GITHUB_TOKEN: ${{ github.token }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: Malix-Labs/dotfiles/.github/actions/nix-setup@main
-      - uses: Malix-Labs/dotfiles/.github/actions/nix-build@main
