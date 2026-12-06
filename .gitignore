@@ -1,0 +1,20 @@
+# Local tooling
+.direnv/
+.pre-commit-config.yaml
+result
+result-*
+
+# Secrets (never commit decrypted secrets or private keys)
+.env
+.env.*
+*.env
+*.env.*
+*.secret
+*.key
+*.pem
+keys.txt
+id_ed25519
+id_rsa
+id_ecdsa
+id_dsa
+!*.pub
