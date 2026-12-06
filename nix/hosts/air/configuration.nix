@@ -33,10 +33,7 @@ in
     efi.canTouchEfiVariables = true;
   };
 
-  # Headless laptop dev box + Chromium/Playwright/Puppeteer screenshot stack
-  services.headless-dev.enable = true;
-
-  # Remote access via Tailscale + Rayfish
+  # Remote access via Tailscale (Rayfish is enabled via nix/modules/nixos/rayfish.nix)
   services.tailscale = {
     enable = true;
     openFirewall = true;
@@ -49,8 +46,6 @@ in
     ];
     authKeyFile = lib.mkIf hasAirSecrets config.sops.secrets.tailscale_authkey.path;
   };
-
-  services.rayfish.enable = true;
 
   # Persistent journald logs with bounded retention
   services.journald.settings.Journal = {
