@@ -5,6 +5,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
   inputs = {
     nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    nixpkgs-pr561773.url = "github:NixOS/nixpkgs/pull/561773/head";
 
     determinate = {
       url = "github:DeterminateSystems/determinate";
@@ -120,9 +121,6 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
           pkgs,
           ...
         }:
-        let
-          rayfish = pkgs.callPackage ./nix/packages/rayfish.nix { };
-        in
         {
           _module.args.pkgs = inputs'.nixpkgs-unstable.legacyPackages;
 
@@ -135,7 +133,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
           pre-commit.settings.hooks.treefmt.enable = true;
 
           packages = {
-            inherit rayfish;
+            rayfish = pkgs.rayfish or inputs'.nixpkgs-pr561773.legacyPackages.rayfish;
 
             flash-nixos-iso = pkgs.writeShellApplication {
               name = "flash-nixos-iso";
@@ -166,8 +164,9 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
         };
 
       flake = {
-        overlays.default = final: _prev: {
-          rayfish = final.callPackage ./nix/packages/rayfish.nix { };
+        overlays.default = final: prev: {
+          rayfish =
+            prev.rayfish or inputs.nixpkgs-pr561773.legacyPackages.${final.stdenv.hostPlatform.system}.rayfish;
         };
 
         darwinConfigurations.water = inputs.nix-darwin.lib.darwinSystem {

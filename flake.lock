@@ -435,6 +435,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-pr561773": {
+      "locked": {
+        "lastModified": 1794809686,
+        "narHash": "sha256-/g2ndW0Sk9iMd/Wv+ORv7dzk/gM6hN+DmZFgJfWjDBM=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "f340eec700b31ef3244e0a9c3621a74973e75724",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "pull/561773/head",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-regression": {
       "locked": {
         "lastModified": 1643052045,
@@ -487,6 +503,7 @@
         "nix-darwin": "nix-darwin",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
+        "nixpkgs-pr561773": "nixpkgs-pr561773",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "schemas-evaluator": "schemas-evaluator",

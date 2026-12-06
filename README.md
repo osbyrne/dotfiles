@@ -16,7 +16,6 @@ flake.nix                           # Flake entrypoint (flake-parts, treefmt, pr
 .sops.yaml                          # sops-nix age key & encryption rules
 .envrc                              # direnv + nix-direnv (`use flake`)
 nix/
-  packages/rayfish.nix              # Declarative `ray` package (Linux musl + macOS)
   modules/
     common/base.nix                 # Shared nixpkgs channels (`pkgs-unstable`, `pkgs-stable`) & overlays
     common/home-manager.nix         # Shared Home Manager plumbing
