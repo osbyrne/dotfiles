@@ -8,17 +8,10 @@ on:
 
 jobs:
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
     permissions:
       contents: read
       actions: read
-    uses: Malix-Labs/dotfiles/.github/workflows/check.yml@main
+    uses: Malix-Labs/CIX/.github/workflows/check.yml@main
     with:
-      runs-on: ${{ matrix.os }}
       nixpkgs-keys: "nixpkgs-stable,nixpkgs-unstable"
     secrets: inherit

@@ -8,16 +8,8 @@ on:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os:
-          - ubuntu-latest
-          - macos-latest
     permissions:
       contents: read
       actions: read
-    uses: Malix-Labs/dotfiles/.github/workflows/build.yml@main
-    with:
-      runs-on: ${{ matrix.os }}
+    uses: Malix-Labs/CIX/.github/workflows/build.yml@main
     secrets: inherit
