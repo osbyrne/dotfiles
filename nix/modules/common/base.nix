@@ -1,7 +1,6 @@
 {
   pkgs,
   lib,
-  self,
   nixpkgs-chosen,
   nixpkgs-unstable,
   nixpkgs-stable,
@@ -35,8 +34,5 @@ in
     inherit channels;
   };
 
-  nixpkgs = {
-    config.allowUnfree = lib.mkDefault true;
-    overlays = [ self.overlays.default ];
-  };
+  nixpkgs.config.allowUnfree = lib.mkDefault true;
 }
