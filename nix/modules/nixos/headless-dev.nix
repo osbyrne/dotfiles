@@ -104,6 +104,12 @@
     gnumake
     pkg-config
 
+    # AI coding agent CLIs (available to both user shells and Hermes)
+    codex
+    claude-code
+    opencode
+    antigravity-cli
+
     # Everyday headless server / CLI dev utilities
     tmux
     btop
