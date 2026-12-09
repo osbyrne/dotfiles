@@ -66,7 +66,6 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
 
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
 
