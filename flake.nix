@@ -5,65 +5,67 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
   inputs = {
     nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    # Temporary pin until rayfish 0.5.21 reaches nixos-26.11 / nixos-unstable
     nixpkgs-pr561773.url = "github:NixOS/nixpkgs/pull/561773/head";
 
     determinate = {
       url = "github:DeterminateSystems/determinate";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     disko = {
       url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     nixos-hardware = {
       url = "github:NixOS/nixos-hardware";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     schemas-evaluator = {
       url = "github:Malix-Labs/Nix_Schemas-Evaluator";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     systems.url = "github:nix-systems/default";
 
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
-      inputs.nixpkgs-lib.follows = "nixpkgs-unstable";
+      inputs.nixpkgs-lib.follows = "nixpkgs-stable";
     };
 
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
     git-hooks = {
       url = "github:cachix/git-hooks.nix";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
+    # Keeps its own pinned nixpkgs so Hermes's uv2nix/patchelf patches match
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
     };
@@ -92,7 +94,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
   outputs =
     inputs@{ flake-parts, ... }:
     let
-      nixpkgs-chosen = inputs.nixpkgs-unstable;
+      nixpkgs-chosen = inputs.nixpkgs-stable;
 
       username = "osbyrne";
       dotfilesDirectory = "code/osbyrne/dotfiles";
@@ -128,7 +130,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
           ...
         }:
         {
-          _module.args.pkgs = inputs'.nixpkgs-unstable.legacyPackages;
+          _module.args.pkgs = inputs'.nixpkgs-stable.legacyPackages;
 
           treefmt.programs = {
             nixfmt.enable = true;
@@ -196,6 +198,9 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
             inputs.disko.nixosModules.disko
             inputs.sops-nix.nixosModules.sops
             inputs.home-manager.nixosModules.home-manager
+            inputs.nixos-hardware.nixosModules.common-cpu-intel
+            inputs.nixos-hardware.nixosModules.common-pc-laptop
+            inputs.nixos-hardware.nixosModules.common-pc-ssd
             inputs.hermes-agent.nixosModules.default
 
             ./nix/modules/common/base.nix

@@ -1,8 +1,5 @@
-# Baseline x86_64 hardware configuration for `air`.
-# After booting the NixOS installer on `air`, you can inspect hardware-specific kernel
-# modules / CPU microcode with:
-#   nixos-generate-config --no-filesystems --show-hardware-config
-# and merge any laptop-specific modules here (keep filesystems managed by ./disko.nix).
+# Hardware scan baseline for `air` (MacBook Air 2017, MacBookAir7,2).
+# Keep filesystems managed by ./disko.nix and driver workarounds in ./macbook-wifi.nix.
 {
   config,
   lib,
@@ -12,11 +9,6 @@
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
-  ];
-
-  # Broadcom BCM4360 (14e4:43a0) Wi-Fi on MacBook Air 2017 requires broadcom_sta
-  nixpkgs.config.permittedInsecurePackages = [
-    "broadcom-sta-6.30.223.271-63-6.18.66"
   ];
 
   boot = {
@@ -33,17 +25,8 @@
       ];
       kernelModules = [ ];
     };
-    kernelModules = [
-      "kvm-intel"
-      "wl"
-    ];
-    extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
-    blacklistedKernelModules = [
-      "b43"
-      "bcma"
-      "ssb"
-      "brcmsmac"
-    ];
+    kernelModules = [ "kvm-intel" ];
+    extraModulePackages = [ ];
   };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
