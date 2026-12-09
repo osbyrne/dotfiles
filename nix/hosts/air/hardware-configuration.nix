@@ -4,6 +4,7 @@
 #   nixos-generate-config --no-filesystems --show-hardware-config
 # and merge any laptop-specific modules here (keep filesystems managed by ./disko.nix).
 {
+  config,
   lib,
   modulesPath,
   ...
@@ -11,6 +12,11 @@
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
+  ];
+
+  # Broadcom BCM4360 (14e4:43a0) Wi-Fi on MacBook Air 2017 requires broadcom_sta
+  nixpkgs.config.permittedInsecurePackages = [
+    "broadcom-sta-6.30.223.271-63-6.18.66"
   ];
 
   boot = {
@@ -27,10 +33,22 @@
       ];
       kernelModules = [ ];
     };
-    kernelModules = [ ];
-    extraModulePackages = [ ];
+    kernelModules = [
+      "kvm-intel"
+      "wl"
+    ];
+    extraModulePackages = [ config.boot.kernelPackages.broadcom_sta ];
+    blacklistedKernelModules = [
+      "b43"
+      "bcma"
+      "ssb"
+      "brcmsmac"
+    ];
   };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-  hardware.enableRedistributableFirmware = lib.mkDefault true;
+  hardware = {
+    enableRedistributableFirmware = lib.mkDefault true;
+    cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+  };
 }

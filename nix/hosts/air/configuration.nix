@@ -1,26 +1,24 @@
 {
   config,
-  lib,
   pkgs,
   username,
   dotfilesDirectory,
   ...
 }:
-let
-  airSecretsFile = ../../../secrets/hosts/air/secrets.yaml;
-  hasAirSecrets = builtins.pathExists airSecretsFile;
-in
 {
+  imports = [
+    ./lid.nix
+  ];
+
   networking = {
     hostName = "air";
     networkmanager.enable = true;
 
-    # Allow Tailscale & Rayfish mesh traffic while keeping LAN firewall enabled
+    # Allow Rayfish mesh traffic while keeping LAN firewall enabled
     firewall = {
       enable = true;
       checkReversePath = "loose";
-      trustedInterfaces = [ "tailscale0" ];
-      allowedUDPPorts = [ config.services.tailscale.port ];
+      trustedInterfaces = [ "rayfish0" ];
     };
   };
 
@@ -33,18 +31,21 @@ in
     efi.canTouchEfiVariables = true;
   };
 
-  # Remote access via Tailscale (Rayfish is enabled via nix/modules/nixos/rayfish.nix)
-  services.tailscale = {
+  # French MacBook Air AZERTY console keyboard
+  console.keyMap = "mac-fr";
+
+  # MacBook Air thermal/fan management
+  services.mbpfan.enable = true;
+
+  # Local LAN discovery (air.local) for recovery alongside Rayfish
+  services.avahi = {
     enable = true;
+    nssmdns4 = true;
     openFirewall = true;
-    extraUpFlags = [
-      "--hostname=air"
-      "--ssh"
-    ];
-    extraSetFlags = [
-      "--operator=${username}"
-    ];
-    authKeyFile = lib.mkIf hasAirSecrets config.sops.secrets.tailscale_authkey.path;
+    settings.publish = {
+      "disable-publishing" = false;
+      publish-addresses = true;
+    };
   };
 
   # Persistent journald logs with bounded retention
@@ -56,12 +57,6 @@ in
 
   # Point `nh os switch` at this repository once cloned on `air`
   programs.nh.flake = "${config.users.users.${username}.home}/${dotfilesDirectory}";
-
-  # Optional sops-nix host secrets (activated once secrets/hosts/air/secrets.yaml is created)
-  sops = lib.mkIf hasAirSecrets {
-    defaultSopsFile = airSecretsFile;
-    secrets.tailscale_authkey = { };
-  };
 
   programs.zsh.enable = true;
 
