@@ -93,8 +93,10 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
       username = "osbyrne";
       dotfilesDirectory = "code/osbyrne/dotfiles";
 
-      # Add your SSH public key(s) here once ready so NixOS hosts accept SSH key auth.
-      sshAuthorizedKeys = [ ];
+      # SSH public keys authorized on NixOS hosts.
+      sshAuthorizedKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvtEiOyxmPTCmfIcz8fO0iBcbIUZw0LLc6ctahhd+UQ osbyrne@water"
+      ];
 
       specialArgs = inputs // {
         inherit
