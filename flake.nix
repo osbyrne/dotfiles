@@ -63,6 +63,11 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   nixConfig = {
@@ -192,12 +197,14 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
             inputs.disko.nixosModules.disko
             inputs.sops-nix.nixosModules.sops
             inputs.home-manager.nixosModules.home-manager
+            inputs.hermes-agent.nixosModules.default
 
             ./nix/modules/common/base.nix
             ./nix/modules/common/home-manager.nix
             ./nix/modules/nixos/base.nix
             ./nix/modules/nixos/headless-dev.nix
             ./nix/modules/nixos/rayfish.nix
+            ./nix/modules/nixos/hermes.nix
 
             ./nix/hosts/air/disko.nix
             ./nix/hosts/air/hardware-configuration.nix
