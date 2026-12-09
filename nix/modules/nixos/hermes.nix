@@ -31,7 +31,7 @@
   systemd.services.hermes-session-token = {
     description = "Generate Hermes dashboard session token if missing";
     wantedBy = [ "multi-user.target" ];
-    before = [ "hermes-agent-backend.service" ];
+    before = [ "hermes-backend.service" ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
