@@ -3,10 +3,13 @@ updates:
   - package-ecosystem: "nix"
     directory: "/"
     schedule:
-      interval: "daily"
-    open-pull-requests-limit: 255
-    cooldown:
-      default-days: 1
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    groups:
+      nix-inputs:
+        patterns:
+          - "*"
     labels:
       - "Update"
     commit-message:
@@ -15,10 +18,9 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
-    open-pull-requests-limit: 255
-    cooldown:
-      default-days: 1
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
     labels:
       - "Update"
     commit-message:

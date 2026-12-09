@@ -8,6 +8,7 @@
 {
   imports = [
     ./lid.nix
+    ./macbook-wifi.nix
   ];
 
   networking = {
