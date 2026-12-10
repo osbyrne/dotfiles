@@ -1,10 +1,11 @@
 {
+  config,
   lib,
   channels,
   nixpkgs-chosen,
   nixConfig,
   username,
-  sshAuthorizedKeys,
+  ssh,
   ...
 }:
 {
@@ -52,17 +53,28 @@
     };
   };
 
-  # Derive host sops-nix age key automatically from the NixOS SSH ed25519 host key
-  sops.age.sshKeyPaths = lib.mkDefault [ "/etc/ssh/ssh_host_ed25519_key" ];
+  age.rekey = {
+    masterIdentities = [
+      {
+        identity = "/home/${username}/${ssh.dir}/master";
+        pubkey = ssh.identities.master;
+      }
+    ];
+    storageMode = "local";
+    localStorageDir = ../../../secrets/rekeyed/${config.networking.hostName};
+  }
+  // lib.optionalAttrs ((ssh.hosts.${config.networking.hostName} or "") != "") {
+    hostPubkey = ssh.hosts.${config.networking.hostName};
+  };
 
-  users.users.root.openssh.authorizedKeys.keys = sshAuthorizedKeys;
+  users.users.root.openssh.authorizedKeys.keys = [ ssh.identities.master ];
 
   users.users.${username} = {
     isNormalUser = true;
     uid = 1000;
     description = "Oscar Byrne";
     extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = sshAuthorizedKeys;
+    openssh.authorizedKeys.keys = [ ssh.identities.master ];
   };
 
   nix = {

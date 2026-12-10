@@ -1,17 +1,30 @@
 {
   config,
-  lib,
   pkgs,
   username,
-  sops-nix,
+  ssh,
+  ragenix,
+  agenix-rekey,
   nix-index-database,
   ...
 }:
 {
   imports = [
-    sops-nix.homeManagerModules.sops
+    ragenix.homeManagerModules.default
+    agenix-rekey.homeManagerModules.default
     nix-index-database.homeModules.nix-index
   ];
+
+  age.rekey = {
+    masterIdentities = [
+      {
+        identity = "${config.home.homeDirectory}/${ssh.dir}/master";
+        pubkey = ssh.identities.master;
+      }
+    ];
+    storageMode = "local";
+    localStorageDir = ../../../secrets/rekeyed/users/${username};
+  };
 
   home = {
     inherit username;
@@ -19,7 +32,8 @@
     stateVersion = "26.11";
 
     packages = with pkgs; [
-      sops
+      rage
+      ragenix
       age
       ssh-to-age
       ripgrep
@@ -32,8 +46,6 @@
       statix
     ];
   };
-
-  sops.age.keyFile = lib.mkDefault "${config.home.homeDirectory}/.config/sops/age/keys.txt";
 
   programs = {
     home-manager.enable = true;

@@ -1,36 +1,34 @@
-# Secrets (`sops-nix`)
+# Secrets (`ragenix` + `agenix-rekey`)
 
-Secrets in this repository are encrypted with [sops](https://github.com/getsops/sops) using `age` keys and decrypted at activation time by [sops-nix](https://github.com/Mic92/sops-nix).
+Secrets in this repository are encrypted to a master key and automatically rekeyed per host by [agenix-rekey](https://github.com/oddlama/agenix-rekey), then decrypted at activation time by [ragenix](https://github.com/yaxitech/ragenix) (on NixOS, `nix-darwin`, and Home Manager).
 
 ## Keys
 
-- **Admin key (`user_osbyrne`)**: `~/.config/sops/age/keys.txt` (public key configured in [`.sops.yaml`](../.sops.yaml)).
-- **NixOS host key (`host_air`)**: Derived automatically by `sops-nix` from `/etc/ssh/ssh_host_ed25519_key` on `air`.
+- **Master key (`ssh.identities.master` in `flake.nix`)**: `~/.ssh/master` — used for SSH `authorizedKeys` across the fleet and as `age.rekey.masterIdentities`.
+- **Per-host keys (`ssh.hosts.<host>` in `flake.nix`)**: Each host's SSH ed25519 host key (`/etc/ssh/ssh_host_ed25519_key.pub`), used as `age.rekey.hostPubkey`.
 
-## Onboarding `air` to `sops-nix`
+## Onboarding a host
 
-1. After `air` boots into NixOS, obtain its age public key from its SSH host key:
-
-   ```bash
-   ssh-keyscan -t ed25519 air | ssh-to-age
-   ```
-
-2. Add that public key as `&host_air` in [`.sops.yaml`](../.sops.yaml) and add `*host_air` to the `secrets/hosts/air/` rule.
-
-3. Create or edit `air`'s encrypted secrets file (for example, to supply `tailscale_authkey`):
+1. Obtain the host's ed25519 SSH host public key:
 
    ```bash
-   sops secrets/hosts/air/secrets.yaml
+   ssh-keyscan -t ed25519 air
    ```
 
-   Example content:
+2. Add it under `ssh.hosts.air` (or `ssh.hosts.water`) in `flake.nix`.
 
-   ```yaml
-   tailscale_authkey: tskey-auth-...
-   ```
-
-4. If you later add or rotate keys in `.sops.yaml`, re-encrypt existing secret files:
+3. Create or edit master-encrypted secrets using `agenix` (provided by the devShell):
 
    ```bash
-   sops updatekeys secrets/hosts/air/secrets.yaml
+   agenix edit secrets/hosts/air/tailscale_authkey.age
+   agenix edit secrets/hosts/air/hermes_env.age
    ```
+
+4. Generate any declarative secrets (such as `hermes_session_token.age`) and rekey for all hosts:
+
+   ```bash
+   agenix generate
+   agenix rekey
+   ```
+
+5. Commit both the master-encrypted `secrets/hosts/.../*.age` files and the rekeyed `secrets/rekeyed/<host>/` files.

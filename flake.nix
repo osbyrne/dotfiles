@@ -1,6 +1,6 @@
 rec # to pass `nixConfig` as an argument into `specialArgs`
 {
-  description = "osbyrne multi-host dotfiles (macOS nix-darwin + NixOS + Home Manager + sops-nix)";
+  description = "osbyrne multi-host dotfiles (macOS nix-darwin + NixOS + Home Manager + ragenix/agenix-rekey)";
 
   inputs = {
     nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
@@ -28,8 +28,13 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
-    sops-nix = {
-      url = "github:Mic92/sops-nix";
+    ragenix = {
+      url = "github:yaxitech/ragenix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
+
+    agenix-rekey = {
+      url = "github:oddlama/agenix-rekey";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
 
@@ -99,10 +104,18 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
       username = "osbyrne";
       dotfilesDirectory = "code/osbyrne/dotfiles";
 
-      # SSH public keys authorized on NixOS hosts.
-      sshAuthorizedKeys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvtEiOyxmPTCmfIcz8fO0iBcbIUZw0LLc6ctahhd+UQ osbyrne@water"
-      ];
+      ssh = {
+        dir = ".ssh";
+        identities = {
+          # Replace with a dedicated master key once generated (currently using water's key)
+          master = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICvtEiOyxmPTCmfIcz8fO0iBcbIUZw0LLc6ctahhd+UQ osbyrne@water";
+        };
+        hosts = {
+          # Obtain each host's pubkey with `ssh-keyscan -t ed25519 <host>`
+          air = "";
+          water = "";
+        };
+      };
 
       specialArgs = inputs // {
         inherit
@@ -110,7 +123,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
           nixpkgs-chosen
           username
           dotfilesDirectory
-          sshAuthorizedKeys
+          ssh
           ;
       };
     in
@@ -118,6 +131,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
       imports = [
         inputs.treefmt-nix.flakeModule
         inputs.git-hooks.flakeModule
+        inputs.agenix-rekey.flakeModule
       ];
 
       systems = import inputs.systems;
@@ -154,8 +168,12 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
 
           devShells.default = pkgs.mkShell {
             inputsFrom = [ config.pre-commit.devShell ];
-            packages = with pkgs; [
-              sops
+            packages = [
+              config.agenix-rekey.package
+            ]
+            ++ (with pkgs; [
+              rage
+              ragenix
               age
               ssh-to-age
               nh
@@ -164,7 +182,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
               statix
               nil
               nixd
-            ];
+            ]);
             shellHook = ''
               ${config.pre-commit.shellHook}
             '';
@@ -181,7 +199,8 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
           inherit specialArgs;
           modules = [
             inputs.determinate.darwinModules.default
-            inputs.sops-nix.darwinModules.sops
+            inputs.ragenix.darwinModules.default
+            inputs.agenix-rekey.darwinModules.default
             inputs.home-manager.darwinModules.home-manager
 
             ./nix/modules/common/base.nix
@@ -196,7 +215,8 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
           modules = [
             inputs.determinate.nixosModules.default
             inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
+            inputs.ragenix.nixosModules.default
+            inputs.agenix-rekey.nixosModules.default
             inputs.home-manager.nixosModules.home-manager
             inputs.nixos-hardware.nixosModules.apple-macbook-air-7
             inputs.hermes-agent.nixosModules.default

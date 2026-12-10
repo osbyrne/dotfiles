@@ -7,32 +7,35 @@ Multi-host Nix flake managing:
 | `water` | macOS (`aarch64-darwin`, `nix-darwin`) | Primary laptop |
 | `air` | NixOS (`x86_64-linux`, `disko` Btrfs) | Headless laptop dev server (web/DOM screenshot stack, Tailscale, Rayfish) |
 
-Built with **Determinate Nix**, **flake-parts**, **Home Manager**, **direnv + nix-direnv**, **disko**, **sops-nix**, **treefmt-nix**, **git-hooks.nix**, and GitHub Actions CI (`nix-fast-build` + `schemas-evaluator` + Hestia caching).
+Built with **Determinate Nix**, **flake-parts**, **Home Manager**, **direnv + nix-direnv**, **disko**, **ragenix + agenix-rekey**, **treefmt-nix**, **git-hooks.nix**, and GitHub Actions CI (`nix-fast-build` + `schemas-evaluator` + Hestia caching).
 
 ## Repository Layout
 
 ```text
-flake.nix                           # Flake entrypoint (flake-parts, treefmt, pre-commit, hosts)
-.sops.yaml                          # sops-nix age key & encryption rules
+flake.nix                           # Flake entrypoint (flake-parts, treefmt, pre-commit, agenix-rekey, hosts)
 .envrc                              # direnv + nix-direnv (`use flake`)
 nix/
   modules/
     common/base.nix                 # Shared nixpkgs channels (`pkgs-unstable`, `pkgs-stable`) & overlays
     common/home-manager.nix         # Shared Home Manager plumbing
-    darwin/base.nix                 # Determinate Nix + sops-nix macOS base
-    nixos/base.nix                  # Determinate Nix + zram + nh + SSH + sops-nix NixOS base
+    darwin/base.nix                 # Determinate Nix + agenix-rekey macOS base
+    nixos/base.nix                  # Determinate Nix + zram + nh + SSH + agenix-rekey NixOS base
     nixos/headless-dev.nix          # Lid-close ignore, nix-ld, Chromium/Playwright/Puppeteer, fonts, dev tools
     nixos/rayfish.nix               # Declarative `rayfish.service` systemd unit
+    nixos/hermes.nix                # Hermes Agent messaging gateway & dashboard
   hosts/
     water/configuration.nix         # macOS laptop (nix-darwin)
     air/                            # Headless NixOS laptop server
       configuration.nix
       disko.nix                     # GPT + EFI + unencrypted Btrfs (@, @home, @nix, @log)
       hardware-configuration.nix
+      lid.nix                       # Lid-close backlight control
+      macbook-wifi.nix              # MacBook Air 2017 Broadcom Wi-Fi workaround
   users/osbyrne/
-    home.nix                        # Shared Home Manager (direnv + nix-direnv, git, sops-nix, CLI tools)
+    home.nix                        # Shared Home Manager (direnv + nix-direnv, git, ragenix, CLI tools)
     home-darwin.nix                 # macOS Home Manager entrypoint
     home-linux.nix                  # NixOS Home Manager entrypoint
+secrets/                            # Master-encrypted & per-host rekeyed `.age` secrets
 scripts/flash-nixos-iso.sh          # Helper to flash local NixOS ISO to USB
 ```
 
@@ -42,7 +45,7 @@ scripts/flash-nixos-iso.sh          # Helper to flash local NixOS ISO to USB
 direnv allow
 ```
 
-Entering this directory loads the flake devShell (`sops`, `age`, `ssh-to-age`, `nh`, `nixfmt`, `deadnix`, `statix`, `nil`, `nixd`) and installs the `treefmt` pre-commit hook.
+Entering this directory loads the flake devShell (`agenix`, `rage`, `ragenix`, `age`, `ssh-to-age`, `nh`, `nixfmt`, `deadnix`, `statix`, `nil`, `nixd`) and installs the `treefmt` pre-commit hook.
 
 ## Switching `water` (macOS)
 
@@ -113,7 +116,7 @@ sudo reboot
 
 ### 4. Post-install setup on `air`
 
-1. Set a login password for `osbyrne` (or add your SSH public key to `sshAuthorizedKeys` in `flake.nix` before installing):
+1. Set a login password for `osbyrne` (or add your SSH public key to `ssh.identities.master` in `flake.nix` before installing):
    ```bash
    sudo passwd osbyrne
    ```
@@ -122,7 +125,7 @@ sudo reboot
    sudo tailscale up --hostname=air --ssh
    sudo ray up --hostname air --enable-ssh
    ```
-3. Onboard `air` into `sops-nix` — see [secrets/README.md](../secrets/README.md).
+3. Onboard `air` into `ragenix` + `agenix-rekey` — see [secrets/README.md](../secrets/README.md).
 
 ### 5. Rebuilding `air`
 

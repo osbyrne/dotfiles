@@ -120,7 +120,8 @@
     wget
     unzip
     gnutar
-    sops
+    rage
+    ragenix
     age
     ssh-to-age
     nixd

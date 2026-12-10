@@ -1,10 +1,15 @@
 {
   config,
+  lib,
   pkgs,
   username,
   dotfilesDirectory,
   ...
 }:
+let
+  tailscaleAuthKeyFile = ../../../secrets/hosts/air/tailscale_authkey.age;
+  hasTailscaleAuthKey = builtins.pathExists tailscaleAuthKeyFile;
+in
 {
   imports = [
     ./lid.nix
@@ -39,6 +44,9 @@
   # French MacBook Air AZERTY console keyboard
   console.keyMap = "mac-fr";
 
+  # Headless server: disable FaceTime HD webcam driver (also avoids nixos-hardware/apple mkDefault allowUnfree unwrap bug)
+  hardware.facetimehd.enable = false;
+
   # Remote access via Tailscale (Rayfish is enabled via nix/modules/nixos/rayfish.nix)
   services.tailscale = {
     enable = true;
@@ -50,6 +58,11 @@
     extraSetFlags = [
       "--operator=${username}"
     ];
+    authKeyFile = lib.mkIf hasTailscaleAuthKey config.age.secrets.tailscale_authkey.path;
+  };
+
+  age.secrets = lib.mkIf hasTailscaleAuthKey {
+    tailscale_authkey.rekeyFile = tailscaleAuthKeyFile;
   };
 
   # Local LAN discovery (air.local) for recovery alongside Rayfish

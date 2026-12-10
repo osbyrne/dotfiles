@@ -1,9 +1,11 @@
 {
+  config,
   lib,
   channels,
   nixpkgs-chosen,
   nixConfig,
   username,
+  ssh,
   ...
 }:
 {
@@ -51,5 +53,17 @@
     };
   };
 
-  sops.age.keyFile = lib.mkDefault "/Users/${username}/.config/sops/age/keys.txt";
+  age.rekey = {
+    masterIdentities = [
+      {
+        identity = "/Users/${username}/${ssh.dir}/master";
+        pubkey = ssh.identities.master;
+      }
+    ];
+    storageMode = "local";
+    localStorageDir = ../../../secrets/rekeyed/${config.networking.hostName};
+  }
+  // lib.optionalAttrs ((ssh.hosts.${config.networking.hostName} or "") != "") {
+    hostPubkey = ssh.hosts.${config.networking.hostName};
+  };
 }
