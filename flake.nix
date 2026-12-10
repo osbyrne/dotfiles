@@ -198,9 +198,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
             inputs.disko.nixosModules.disko
             inputs.sops-nix.nixosModules.sops
             inputs.home-manager.nixosModules.home-manager
-            inputs.nixos-hardware.nixosModules.common-cpu-intel
-            inputs.nixos-hardware.nixosModules.common-pc-laptop
-            inputs.nixos-hardware.nixosModules.common-pc-ssd
+            inputs.nixos-hardware.nixosModules.apple-macbook-air-7
             inputs.hermes-agent.nixosModules.default
 
             ./nix/modules/common/base.nix

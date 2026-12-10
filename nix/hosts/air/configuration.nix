@@ -15,11 +15,15 @@
     hostName = "air";
     networkmanager.enable = true;
 
-    # Allow Rayfish mesh traffic while keeping LAN firewall enabled
+    # Allow Tailscale & Rayfish mesh traffic while keeping LAN firewall enabled
     firewall = {
       enable = true;
       checkReversePath = "loose";
-      trustedInterfaces = [ "rayfish0" ];
+      trustedInterfaces = [
+        "tailscale0"
+        "rayfish0"
+      ];
+      allowedUDPPorts = [ config.services.tailscale.port ];
     };
   };
 
@@ -35,8 +39,18 @@
   # French MacBook Air AZERTY console keyboard
   console.keyMap = "mac-fr";
 
-  # MacBook Air thermal/fan management
-  services.mbpfan.enable = true;
+  # Remote access via Tailscale (Rayfish is enabled via nix/modules/nixos/rayfish.nix)
+  services.tailscale = {
+    enable = true;
+    openFirewall = true;
+    extraUpFlags = [
+      "--hostname=air"
+      "--ssh"
+    ];
+    extraSetFlags = [
+      "--operator=${username}"
+    ];
+  };
 
   # Local LAN discovery (air.local) for recovery alongside Rayfish
   services.avahi = {
