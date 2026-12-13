@@ -29,6 +29,8 @@
     vim
   ];
 
+  services.rayfish.enable = true;
+
   programs.zsh.promptInit = "PROMPT='%n@%m %1~ %# '";
 
   home-manager.users.${username} = ../../users/${username}/home-darwin.nix;

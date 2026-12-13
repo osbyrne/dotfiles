@@ -20,14 +20,11 @@ in
     hostName = "air";
     networkmanager.enable = true;
 
-    # Allow Tailscale & Rayfish mesh traffic while keeping LAN firewall enabled
+    # Allow Tailscale mesh traffic while keeping LAN firewall enabled
     firewall = {
       enable = true;
       checkReversePath = "loose";
-      trustedInterfaces = [
-        "tailscale0"
-        "rayfish0"
-      ];
+      trustedInterfaces = [ "tailscale0" ];
       allowedUDPPorts = [ config.services.tailscale.port ];
     };
   };
@@ -47,7 +44,15 @@ in
   # Headless server: disable FaceTime HD webcam driver (also avoids nixos-hardware/apple mkDefault allowUnfree unwrap bug)
   hardware.facetimehd.enable = false;
 
-  # Remote access via Tailscale (Rayfish is enabled via nix/modules/nixos/rayfish.nix)
+  # Split-DNS integration for .ray Magic DNS
+  services.resolved.enable = true;
+
+  services.rayfish = {
+    enable = true;
+    openFirewall = true;
+  };
+
+  # Remote access via Tailscale
   services.tailscale = {
     enable = true;
     openFirewall = true;

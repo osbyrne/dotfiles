@@ -21,7 +21,6 @@ nix/
     darwin/base.nix                 # Determinate Nix + agenix-rekey macOS base
     nixos/base.nix                  # Determinate Nix + zram + nh + SSH + agenix-rekey NixOS base
     nixos/headless-dev.nix          # Lid-close ignore, nix-ld, Chromium/Playwright/Puppeteer, fonts, dev tools
-    nixos/rayfish.nix               # Declarative `rayfish.service` systemd unit
     nixos/hermes.nix                # Hermes Agent messaging gateway & dashboard
   hosts/
     water/configuration.nix         # macOS laptop (nix-darwin)
