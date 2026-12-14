@@ -1,143 +1,135 @@
-# [@Malix-Labs](https://github.com/Malix-Labs) General [Repository Template](https://docs.github.com/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template)
+# dotfiles
 
-After creating a repository from the [@Malix-Labs](https://github.com/Malix-Labs) [repository template](https://docs.github.com/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template), this file is to be cleared.
-It is accessible online at <https://github.com/Malix-Labs/Template#readme>
+Multi-host Nix flake managing:
 
-## Usage
-
-1. [ ] [Create a repository from this template](https://docs.github.com/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template#creating-a-repository-from-a-template)
-2. [ ] Search "`github.com/<USERNAME>/<REPOSITORY>`" and replace all "`<USERNAME>`" by the User/Organization name and "`<REPOSITORY>`" by the Repository name
-3. [ ] Apply [GitHub settings & rulesets](https://github.com/Malix-Labs/Template-Infra) (either via Terranix + OpenTofu or `nix run github:Malix-Labs/Template-Infra -- <USERNAME>/<REPOSITORY>`)
-
-Companion repositories:
-
-- [Malix-Labs/Template-Nix](https://github.com/Malix-Labs/Template-Nix): reusable `flake-parts` formatting, linting, and devShell defaults
-- [Malix-Labs/Template-Infra](https://github.com/Malix-Labs/Template-Infra): reusable Terranix + OpenTofu modules and single-repo bootstrapper for GitHub settings and rulesets
-- [Malix-Labs/remplate](https://github.com/Malix-Labs/remplate): single-root Git template syncing CLI & reusable GitHub Workflow
-
-## Features
-
-### Branching
-
-Inspired by [Trunk-Based Development](https://trunkbaseddevelopment.com/) / [GitHub Flow](https://docs.github.com/get-started/using-github/github-flow)
-
-- **Default (`main`/`master`)**: the single source of truth, fully protected
-- **Issues (`issue/*`)**: short-lived branches for individual issues
-- **Archives (`archive/**/*`)**: branches for archival purposes
-- **Releases (`release/*`)**: branches for preparing a release
-	- **Releases' Issues (`release/*/issue/*`)**: issue work scoped under a specific release
-	- **Releases' Archives (`release/*/archive/**/*`)**: archival work scoped under a specific release
-
-### Tags
-
-Optimized for [Continuous Deployment (CD)](https://wikipedia.org/wiki/Continuous_deployment)
-
-Using [Semantic Versioning (SemVer)](https://semver.org/) _(current: [v2](https://semver.org/spec/v2.0.0.html))_
-
-Each push to the default branch should be tagged with a SemVer Tag
-
-Non-SemVer Tags are not encouraged (at least not for long-lived purposes) but allowed
-
-### GitHub Releases
-
-Optimized for [Continuous Deployment (CD)](https://wikipedia.org/wiki/Continuous_deployment)
-
-Each SemVer Tag pushed to the default branch is meant to be released
-
-### Deployments
-
-Optimized for [Continuous Deployment (CD)](https://wikipedia.org/wiki/Continuous_deployment)
-
-Each GitHub Release is meant to be deployed
-
-Deployments are meant to be executed from a pipeline (preferably GitHub Workflow) triggered by the GitHub Deployments
-
-### [Rulesets](https://docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets)
-
-Managed declaratively via [Malix-Labs/Template-Infra](https://github.com/Malix-Labs/Template-Infra):
-
-| Type | Name | Status | Bypass | Targets | Rules |
-| --- | --- | --- | --- | --- | --- |
-| Branch | Archives | Active | <ul><li>Repository admin _(Role)_ - Always allow</li><li>Maintainer _(Role)_ - Always allow</li><li>Dependabot _(App • github)_ - Always allow _(opt-in)_</li></ul> | <ul><li>+ `archive/**/*`</li><li>+ `release/*/archive/**/*`</li></ul> | <ul><li>Restrict updates</li><li>Restrict deletions</li><li>Block force pushes</li></ul> |
-| Branch | Issues | Active | <ul><li>Repository admin _(Role)_ - Always allow</li><li>Maintainer _(Role)_ - Always allow</li><li>Dependabot _(App • github)_ - Always allow _(opt-in)_</li></ul> | <ul><li>+ `issue/*`</li><li>+ `release/*/issue/*`</li></ul> | <ul><li>Restrict creations</li><li>Restrict deletions</li><li>Block force pushes</li></ul> |
-| Branch | Production - Constructive | Active | <ul><li>Repository admin _(Role)_ - Always allow</li><li>Maintainer _(Role)_ - Allow for pull requests only</li><li>Dependabot _(App • github)_ - Always allow _(opt-in)_</li></ul> | <ul><li>+ Default</li><li>+ `release/*`</li></ul> | <ul><li>Restrict creations</li><li>Require signed commits</li><li>Require a pull request before merging<ul><li>Required approvals: 0</li><li>Dismiss stale pull request approvals when new commits are pushed</li><li>Require review from Code Owners</li><li>Require approval of the most recent reviewable push</li><li>Require conversation resolution before merging</li></ul></li><li>Require code scanning results<ul><li>CodeQL - High or higher - Errors</li></ul></li></ul> |
-| Branch | Production - Destructive | Active | <ul><li>Repository admin _(Role)_ - Always allow</li></ul> | <ul><li>+ Default</li><li>+ `release/*`</li></ul> | <ul><li>Restrict deletions</li><li>Block force pushes</li></ul> |
-| Tag | Semantic Versioning - Constructive | Active | <ul><li>Repository admin _(Role)_</li><li>Maintainer _(Role)_</li><li>Dependabot _(App • github)_ _(opt-in)_</li></ul> | <ul><li>+ `v[0-9]*`</li></ul> | <ul><li>Restrict creations</li><li>Restrict updates</li><li>Require signatures</li></ul> |
-| Tag | Semantic Versioning - Destructive | Active | <ul><li>Repository admin _(Role)_</li></ul> | <ul><li>+ `v[0-9]*`</li></ul> | <ul><li>Restrict deletions</li><li>Block force pushes</li></ul> |
-
-### [GitHub Issue Types](https://docs.github.com/issues/tracking-your-work-with-issues/using-issues/managing-issue-types-in-an-organization)
-
-Configured at the account/organization level:
-
-| Name | Description | Color |
+| Host | OS / Arch | Role |
 | --- | --- | --- |
-| Bug | Undesirable Behavior | Orange |
-| Feature | New Functionality | Green |
-| Update | | Yellow |
-| Enhancement | Work on Existing Functionality | Blue |
-| Deprecation | | Red |
+| `water` | macOS (`aarch64-darwin`, `nix-darwin`) | Primary laptop |
+| `air` | NixOS (`x86_64-linux`, `disko` Btrfs) | Headless laptop dev server (web/DOM screenshot stack, Tailscale, Rayfish) |
 
-### GitHub Issue Fields
+Built with **Determinate Nix**, **flake-parts**, **Home Manager**, **direnv + nix-direnv**, **disko**, **ragenix + agenix-rekey**, **treefmt-nix**, **git-hooks.nix**, and GitHub Actions CI (`nix-fast-build` + `schemas-evaluator` + Hestia caching).
 
-Configured at the account/organization level (Public, Single Select, pinned to all issue types):
+## Repository Layout
 
-| Field | Options |
-| --- | --- |
-| Effort | Extreme, Hard, Medium, Easy, Trivial |
-| Priority | Urgent, High, Medium, Low, Minor |
+```text
+flake.nix                           # Flake entrypoint (flake-parts, treefmt, pre-commit, agenix-rekey, hosts)
+.envrc                              # direnv + nix-direnv (`use flake`)
+nix/
+  modules/
+    common/base.nix                 # Shared nixpkgs channels (`pkgs-unstable`, `pkgs-stable`) & overlays
+    common/home-manager.nix         # Shared Home Manager plumbing
+    darwin/base.nix                 # Determinate Nix + agenix-rekey macOS base
+    nixos/base.nix                  # Determinate Nix + zram + nh + SSH + agenix-rekey NixOS base
+    nixos/headless-dev.nix          # Lid-close ignore, nix-ld, Chromium/Playwright/Puppeteer, fonts, dev tools
+    nixos/hermes.nix                # Hermes Agent messaging gateway & dashboard
+  hosts/
+    water/configuration.nix         # macOS laptop (nix-darwin)
+    air/                            # Headless NixOS laptop server
+      configuration.nix
+      disko.nix                     # GPT + EFI + unencrypted Btrfs (@, @home, @nix, @log)
+      hardware-configuration.nix
+      lid.nix                       # Lid-close backlight control
+      macbook-wifi.nix              # MacBook Air 2017 Broadcom Wi-Fi workaround
+  users/osbyrne/
+    home.nix                        # Shared Home Manager (direnv + nix-direnv, git, ragenix, CLI tools)
+    home-darwin.nix                 # macOS Home Manager entrypoint
+    home-linux.nix                  # NixOS Home Manager entrypoint
+secrets/                            # Master-encrypted & per-host rekeyed `.age` secrets
+scripts/flash-nixos-iso.sh          # Helper to flash local NixOS ISO to USB
+```
 
-### [GitHub Milestones](https://docs.github.com/issues/using-labels-and-milestones-to-track-work/creating-and-editing-milestones-for-issues-and-pull-requests)
+## Local Development (`direnv` + `nix-direnv`)
 
-- "v1.0.0"
+```bash
+direnv allow
+```
 
-### [GitHub Issue and Pull Request Template](https://docs.github.com/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates)
+Entering this directory loads the flake devShell (`agenix`, `rage`, `ragenix`, `age`, `ssh-to-age`, `nh`, `nixfmt`, `deadnix`, `statix`, `nil`, `nixd`) and installs the `treefmt` pre-commit hook.
 
-### [GitHub Project Template](https://docs.github.com/issues/planning-and-tracking-with-projects/managing-your-project/managing-project-templates-in-your-organization#copying-a-project-as-a-template)
+## Switching `water` (macOS)
 
-The best starting [GitHub project template](https://docs.github.com/issues/planning-and-tracking-with-projects/managing-your-project/managing-project-templates-in-your-organization#copying-a-project-as-a-template) for any project scale
+```bash
+nh darwin switch .
+# or without nh:
+sudo darwin-rebuild switch --flake .#water
+```
 
-### [GitHub Discussions Sections & Categories](https://docs.github.com/discussions/managing-discussions-for-your-community/managing-categories-for-discussions)
+## Installing NixOS on `air`
 
-#### Sections
+Your NixOS minimal installer ISO was downloaded at:
 
-| Name | Emoji | Categories |
-| --- | --- | --- |
-| Development | 🧑‍💻 | None |
-| Usage | ✔️ | None |
+```text
+~/Downloads/nixos-minimal-26.11.937.dd3cfcafd316-x86_64-linux.iso
+```
 
-#### Categories
+### 1. Flash the ISO to a USB stick (from `water`)
 
-| Name | Emoji | Description | Format | Section |
-| --- | --- | --- | --- | --- |
-| Announcements | 📣 | | Announcement | None |
-| General | 💬 | | Open-ended discussion | None |
-| Questions | ❔ | | Question / Answer | None |
-| Poll | 🗳️ | | Poll | None |
+Plug in a USB drive, find its disk identifier with `diskutil list external`, and run:
 
-### [GitHub Discussion Category Form](https://docs.github.com/discussions/managing-discussions-for-your-community/creating-discussion-category-forms)
+```bash
+nix run .#flash-nixos-iso -- /dev/diskN
+```
 
-### GitHub Actions
+### 2. Boot `air` from the USB drive
 
-- **CI (`build.yml`, `check.yml`, `hestia-gc.yml`)**: Nix build, flake checks, and cache GC via [Malix-Labs/CIX](https://github.com/Malix-Labs/CIX)
-- **Template Sync (`remplate.yml`)**: Daily upstream template sync via [Malix-Labs/remplate](https://github.com/Malix-Labs/remplate)
+On the booted NixOS live installer:
 
-Planned:
+1. Connect to Wi-Fi (if not on Ethernet):
+   ```bash
+   sudo systemctl start wpa_supplicant
+   # or use nmcli/iwctl depending on ISO
+   ```
+2. Set a temporary password for the `nixos` user (so you can SSH in from `water`):
+   ```bash
+   passwd
+   ip addr
+   ```
+3. Check the target internal disk name (`lsblk`, e.g. `/dev/nvme0n1` or `/dev/sda`).
 
-- On issue create:
-	- [ ] [Create a branch named as the issue ID and link it to the created issue](https://docs.github.com/issues/tracking-your-work-with-issues/creating-a-branch-for-an-issue)
-		- On first commit push to this branch:
-			- [ ] Create a [draft pull request](https://docs.github.com/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/changing-the-stage-of-a-pull-request#marking-a-pull-request-as-ready-for-review) to the [parent issue](https://docs.github.com/issues/managing-your-tasks-with-tasklists/about-tasklists#about-tasklists-and-issue-hierarchy:~:text=You%20can%20create-,parent,-and%20child%20relationships) if any, else `main`
-- On push to `main`:
-	- [ ] Create a [draft release](https://docs.github.com/repositories/releasing-projects-on-github/managing-releases-in-a-repository#:~:text=release%20later%2C%20click-,Save%20draft,-.%20You%20can%20then) with a tag annotated with the latest semver tag incremented by one patch
+### 3. Install `air` remotely with `nixos-anywhere` (recommended)
 
-### GitHub Files
+From `water` (replace `<disk>` if not `/dev/nvme0n1` and `<air-ip>` with the live ISO IP):
 
-Fully featured with GitHub community health and configuration files (account/org-wide defaults can be hosted in a `.github` repository such as [Malix-Labs/.github](https://github.com/Malix-Labs/.github)).
+```bash
+nix run github:nix-community/nixos-anywhere -- \
+  --flake .#air \
+  --disk main /dev/nvme0n1 \
+  --generate-hardware-config nixos-generate-config ./nix/hosts/air/hardware-configuration.nix \
+  nixos@<air-ip>
+```
 
-### GitHub Settings
+> **Note:** After `nixos-anywhere` writes `nix/hosts/air/hardware-configuration.nix`, remove any duplicate `fileSystems.*` / `swapDevices` entries that conflict with `nix/hosts/air/disko.nix`, then commit the updated hardware modules.
 
-Managed declaratively via [Malix-Labs/Template-Infra](https://github.com/Malix-Labs/Template-Infra) (non-default settings applied on top of GitHub's defaults):
+#### Alternative: Direct install from the booted ISO
 
-- **Features**: Discussions enabled, Wiki disabled
-- **Pull Requests**: Merge commit title `PR_TITLE` with blank body, auto-merge enabled, always suggest updating PR branches, automatically delete head branches
-- **Security**: Vulnerability alerts (Dependabot alerts) enabled
+```bash
+# Partition & mount using disko
+sudo nix --experimental-features "nix-command flakes" run github:nix-community/disko/latest -- \
+  --mode destroy,format,mount \
+  --flake github:osbyrne/dotfiles#air
+
+# Install NixOS
+sudo nixos-install --flake github:osbyrne/dotfiles#air --no-root-passwd
+sudo reboot
+```
+
+### 4. Post-install setup on `air`
+
+1. Set a login password for `osbyrne` (or add your SSH public key to `ssh.identities.master` in `flake.nix` before installing):
+   ```bash
+   sudo passwd osbyrne
+   ```
+2. Bring up Tailscale and Rayfish:
+   ```bash
+   sudo tailscale up --hostname=air --ssh
+   sudo ray up --hostname air --enable-ssh
+   ```
+3. Onboard `air` into `ragenix` + `agenix-rekey` — see [secrets/README.md](../secrets/README.md).
+
+### 5. Rebuilding `air`
+
+```bash
+nh os switch
+# or:
+sudo nixos-rebuild switch --flake .#air
+```
