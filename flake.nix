@@ -6,11 +6,7 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
     nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
-    # Temporary module pins until upstream services.rayfish PRs merge
-    nixpkgs-pr601808 = {
-      url = "github:NixOS/nixpkgs/pull/601808/head";
-      flake = false;
-    };
+    # Temporary module pin until upstream services.rayfish PR merges
     nix-darwin-pr1953 = {
       url = "github:nix-darwin/nix-darwin/pull/1953/head";
       flake = false;
@@ -222,7 +218,6 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
             inputs.home-manager.nixosModules.home-manager
             inputs.nixos-hardware.nixosModules.apple-macbook-air-7
             inputs.hermes-agent.nixosModules.default
-            "${inputs.nixpkgs-pr601808}/nixos/modules/services/networking/rayfish.nix"
 
             ./nix/modules/common/base.nix
             ./nix/modules/common/home-manager.nix
