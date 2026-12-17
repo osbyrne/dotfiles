@@ -576,32 +576,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1796864769,
-        "narHash": "sha256-XcOK2DSuA0mAGNEpVyW9cffzc0SqEN7YtWn+FU0zV3A=",
+        "lastModified": 1797468427,
+        "narHash": "sha256-HVb6hf9ZKZqFM4t+FsRSGw7o5kDUiDBu3b0m8f62pRc=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "6aeca6d08f214472307be8f701f398307e2d0567",
+        "rev": "6243c96409db44b509eb82bd0fefb04944c30bea",
         "type": "github"
       },
       "original": {
         "owner": "nix-darwin",
-        "repo": "nix-darwin",
-        "type": "github"
-      }
-    },
-    "nix-darwin-pr1953": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797161863,
-        "narHash": "sha256-SdU657HaN9nQ1IRVHeweSjaFXODUa/+FkqB1Fi2Oxfw=",
-        "owner": "nix-darwin",
-        "repo": "nix-darwin",
-        "rev": "2c410ed8bfe5fc6efd1483f31e83102134c29bde",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-darwin",
-        "ref": "pull/1953/head",
         "repo": "nix-darwin",
         "type": "github"
       }
@@ -874,7 +857,6 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "nix-darwin": "nix-darwin",
-        "nix-darwin-pr1953": "nix-darwin-pr1953",
         "nix-index-database": "nix-index-database",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs-pr601808": "nixpkgs-pr601808",
