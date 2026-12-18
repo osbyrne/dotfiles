@@ -4,6 +4,8 @@ cd "$(dirname "$0")"
 profile="$HOME/.local/share/water-tools"
 mkdir -p "$HOME/.local/share"
 nix-build . -o "$profile"
+rustup toolchain link nix "$profile/rust"
+rustup default nix
 for app in Hex Tinycast Motrix; do
   codesign --verify --deep --strict "$profile/Applications/$app.app"
   target="/Applications/$app.app"

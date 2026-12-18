@@ -9,3 +9,9 @@ The profile uses the repository's locked nixpkgs-unstable revision. The Android 
 After a rebuild, check `git credential-manager --version`, `python3 -m pip --version`, `fc-match "Maple Mono NF"`, `sdkmanager --version` and `pkg-config --modversion libavcodec`. Git's global helper on this Mac points to `~/.local/share/water-tools/bin/git-credential-manager`.
 
 Flox still provides the system Nix daemon and volume launcher on this Mac. Keep the Flox cask installed until those services are migrated.
+
+## Rust
+
+The installer requires Rustup on PATH. It registers the Nix compiler as the custom default named `nix`. Rustup dispatches toolchain overrides for Solana. The Nix profile owns the compiler, Cargo, Clippy, rustfmt, sources and both WebAssembly standard libraries. Change the version or targets in `default.nix` and rerun `install.sh`. Explicit `+stable` or `+nightly` commands can download a separate compiler.
+
+Check `rustup show active-toolchain`, `rustc --print sysroot`, `cargo fmt --version` and `cargo clippy --version`. For target checks use Cargo builds with `--target wasm32-unknown-unknown` and `--target wasm32-wasip2`. Rustup component management does not apply to a linked toolchain.
