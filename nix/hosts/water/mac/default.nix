@@ -44,24 +44,20 @@ let
     "icarus-verilog" = iverilog;
     "jj" = jujutsu;
     "jq" = jq;
-    "kubernetes-cli" = lib.hiPrio kubectl;
+    "kubernetes-cli" = kubectl;
     "mailpit" = mailpit;
-    "micromamba" = micromamba;
-    "minikube" = minikube;
     "mole" = mole-cleaner;
     "msedit" = msedit;
     "node" = nodejs_26;
     "nushell" = nushell;
     "opencode" = opencode;
-    "openjdk@17" = jdk17;
-    "rclone" = rclone;
     "ripgrep" = ripgrep;
     "sd" = sd;
     "turso" = turso-cli;
     "tuxedo" = tuxedo;
     "typst" = typst;
     "uutils-coreutils" = uutils-coreutils;
-    "yt-dlp" = yt-dlp;
+    "yt-dlp" = yt-dlp.override { jsRuntime = nodejs_26; };
     "android-commandlinetools" = (androidenv.composeAndroidPackages { platformVersions = []; buildToolsVersions = []; includeEmulator = false; includeNDK = false; }).androidsdk;
     "git-credential-manager" = git-credential-manager;
     "poppler-utils" = poppler-utils;
@@ -69,7 +65,7 @@ let
     "sqlite" = sqlite;
     "sqld" = sqld;
     "tesseract" = tesseract;
-    inherit bashInteractive deno curl-impersonate pkgconf;
+    inherit bashInteractive curl-impersonate pkgconf;
     # Use the pip wheel bundled with this Python release.
     python = runCommand "water-python" {} ''
       ${python315}/bin/python3 -m venv "$out"
@@ -91,12 +87,9 @@ in pkgs.buildEnv {
     ln -s ${pkgs.ffmpeg-full.dev}/include "$out/include"
     ln -s ${pkgs.ffmpeg-full.lib}/lib/*.dylib "$out/lib/"
     ln -s ${tools.android-commandlinetools}/libexec/android-sdk "$out/android-sdk"
-    ln -s ${tools."openjdk@17"} "$out/jdk"
     ln -s "$out/Applications/Hex.app/Contents/MacOS/hex" "$out/bin/hex"
     ln -s pkgconf "$out/bin/pkg-config"
-    if [ ! -e "$out/bin/dx" ]; then ln -s deno "$out/bin/dx"; fi
     ln -s ${pkgs.python315}/bin/{idle3*,pydoc3*} "$out/bin/"
-    ln -s micromamba "$out/bin/mamba"
     ln -s mo "$out/bin/mole"
     ln -sf pinentry-mac "$out/bin/pinentry"
     for cmd in "$out"/bin/uutils-*; do
