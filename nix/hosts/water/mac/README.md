@@ -10,8 +10,8 @@ After a rebuild, check `git credential-manager --version`, `python3 -m pip --ver
 
 Flox still provides the system Nix daemon and volume launcher on this Mac. Keep the Flox cask installed until those services are migrated.
 
-## Rust
+## Project toolchains
 
-The installer requires Rustup on PATH. It registers the Nix compiler as the custom default named `nix`. Rustup dispatches toolchain overrides for Solana. The Nix profile owns the compiler, Cargo, Clippy, rustfmt, sources and both WebAssembly standard libraries. Change the version or targets in `default.nix` and rerun `install.sh`. Explicit `+stable` or `+nightly` commands can download a separate compiler.
+Rust belongs to each repository's Nix flake. Review the flake and `.envrc` before using `direnv allow` in a new checkout. Interactive zsh activates the environment on entry and restores the previous environment on exit. For scripts, use `direnv exec . cargo build` or `nix develop -c cargo build` from the repository. Use the WikiGems shell for Solana and Anchor. Tincan includes the wasm32-unknown-unknown and wasm32-wasip2 targets.
 
-Check `rustup show active-toolchain`, `rustc --print sysroot`, `cargo fmt --version` and `cargo clippy --version`. For target checks use Cargo builds with `--target wasm32-unknown-unknown` and `--target wasm32-wasip2`. Rustup component management does not apply to a linked toolchain.
+For a Rust command outside a repository, use `nix shell nixpkgs#cargo nixpkgs#rustc` for a temporary shell.

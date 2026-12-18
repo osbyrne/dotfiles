@@ -9,3 +9,8 @@ if [ -d "$water/bin" ]; then
   case "${MANPATH:-}" in "$water/share/man"*) ;; *) export MANPATH="$water/share/man:${MANPATH:-}" ;; esac
 fi
 unset water
+
+# Activate reviewed project environments only in interactive zsh sessions.
+if [ -n "${ZSH_VERSION:-}" ] && [[ -o interactive ]] && [ -x "$HOME/.local/share/water-tools/bin/direnv" ]; then
+  eval "$("$HOME/.local/share/water-tools/bin/direnv" hook zsh)"
+fi

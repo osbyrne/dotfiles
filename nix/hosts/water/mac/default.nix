@@ -2,19 +2,10 @@
 let
   lock = (builtins.fromJSON (builtins.readFile lockFile)).nodes;
   pin = lock.${lock.root.inputs.nixpkgs-unstable}.locked;
-  rustPin = lock.rust-overlay.locked;
-  rustOverlay = import (builtins.fetchTarball {
-    url = "https://github.com/${rustPin.owner}/${rustPin.repo}/archive/${rustPin.rev}.tar.gz";
-    sha256 = rustPin.narHash;
-  });
   pkgs = import (builtins.fetchTarball { inherit (pin) url; sha256 = pin.narHash; }) {
     system = "aarch64-darwin";
-    overlays = [ rustOverlay ];
+    overlays = [];
     config = { allowUnfree = true; android_sdk.accept_license = true; };
-  };
-  rust = pkgs.rust-bin.stable."1.99.1".minimal.override {
-    extensions = [ "clippy" "rustfmt" "rust-src" ];
-    targets = [ "wasm32-unknown-unknown" "wasm32-wasip2" ];
   };
   fonts = pkgs.writeText "water-fonts.conf" ''
     <?xml version="1.0"?>
@@ -89,8 +80,6 @@ in pkgs.buildEnv {
   pathsToLink = [ "/bin" "/Applications" "/share/fonts" "/share/man" "/lib/pkgconfig" ];
   postBuild = ''
     mkdir -p "$out/lib"
-    # Rustup dispatches Cargo's +toolchain syntax for Solana.
-    ln -s ${rust} "$out/rust"
     ln -s ${fonts} "$out/fonts.conf"
     ln -s ${tools.python}/pyvenv.cfg "$out/pyvenv.cfg"
     ln -s ${tools.python}/lib/python3.15 "$out/lib/python3.15"
