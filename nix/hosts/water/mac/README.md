@@ -8,7 +8,7 @@ The profile uses the repository's locked nixpkgs-unstable revision. The Android 
 
 After a rebuild, check `git credential-manager --version`, `python3 -m pip --version`, `fc-match "Maple Mono NF"`, `sdkmanager --version` and `pkg-config --modversion libavcodec`. Git's global helper on this Mac points to `~/.local/share/water-tools/bin/git-credential-manager`.
 
-Flox still provides the system Nix daemon and volume launcher on this Mac. Keep the Flox cask installed until those services are migrated.
+This Mac runs standalone upstream Nix. The launchd jobs `org.nixos.darwin-store` and `org.nixos.nix-daemon` mount the encrypted store and start the daemon from `/nix/var/nix/profiles/default`. The user profile above is independent of the system profile. Check the daemon with `nix store info --store daemon`. The separate nix-darwin configuration still targets Determinate Nix and is inactive. Review it before any system-wide switch.
 
 ## Project toolchains
 
