@@ -67,6 +67,15 @@
 
     git = {
       enable = true;
+      ignores = [
+        ".DS_Store"
+        ".AppleDouble"
+        ".LSOverride"
+        "._*"
+        ".direnv/"
+        ".envrc.local"
+        ".pre-commit-config.yaml"
+      ];
       settings = {
         user = {
           name = ''Oscar "osbyrne" Byrne'';
