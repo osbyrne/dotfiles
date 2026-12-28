@@ -21,10 +21,9 @@ Secrets in this repository are encrypted to a master key and automatically rekey
 
    ```bash
    agenix edit secrets/hosts/air/tailscale_authkey.age
-   agenix edit secrets/hosts/air/hermes_env.age
    ```
 
-4. Generate any declarative secrets (such as `hermes_session_token.age`) and rekey for all hosts:
+4. Generate any declarative secrets and rekey for all hosts:
 
    ```bash
    agenix generate

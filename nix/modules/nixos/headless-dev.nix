@@ -104,7 +104,7 @@
     gnumake
     pkg-config
 
-    # AI coding agent CLIs (available to both user shells and Hermes)
+    # AI coding agent CLIs
     codex
     claude-code
     opencode

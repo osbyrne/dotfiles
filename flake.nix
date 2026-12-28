@@ -73,11 +73,6 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-
-    # Keeps its own pinned nixpkgs so Hermes's uv2nix/patchelf patches match
-    hermes-agent = {
-      url = "github:NousResearch/hermes-agent";
-    };
   };
 
   nixConfig = {
@@ -216,14 +211,12 @@ rec # to pass `nixConfig` as an argument into `specialArgs`
             inputs.agenix-rekey.nixosModules.default
             inputs.home-manager.nixosModules.home-manager
             inputs.nixos-hardware.nixosModules.apple-macbook-air-7
-            inputs.hermes-agent.nixosModules.default
             "${inputs.nixpkgs-pr601808}/nixos/modules/services/networking/rayfish.nix"
 
             ./nix/modules/common/base.nix
             ./nix/modules/common/home-manager.nix
             ./nix/modules/nixos/base.nix
             ./nix/modules/nixos/headless-dev.nix
-            ./nix/modules/nixos/hermes.nix
 
             ./nix/hosts/air/disko.nix
             ./nix/hosts/air/hardware-configuration.nix
