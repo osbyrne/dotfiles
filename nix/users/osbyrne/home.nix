@@ -75,6 +75,7 @@
         ".direnv/"
         ".envrc.local"
         ".pre-commit-config.yaml"
+        ".jj/"
       ];
       settings = {
         user = {
@@ -104,6 +105,19 @@
           all = true;
           prune = true;
           pruneTags = true;
+        };
+      };
+    };
+
+    jujutsu = {
+      enable = true;
+      settings = {
+        user = {
+          name = ''Oscar "osbyrne" Byrne'';
+          email = "osbyrne1@gmail.com";
+        };
+        ui = {
+          editor = "edit";
         };
       };
     };
