@@ -785,11 +785,11 @@
         "template-nix": "template-nix"
       },
       "locked": {
-        "lastModified": 1797944397,
-        "narHash": "sha256-GQqvV6fivyFBTgu/K6sYSy/UX6YQw3U4FkzKPnj+n6s=",
+        "lastModified": 1798450713,
+        "narHash": "sha256-XeBL60b14EnRjDCUXrFN4Bi4AA17bw9vqSnGB7LaZws=",
         "owner": "Malix-Labs",
         "repo": "Nix_Schemas-Evaluator",
-        "rev": "34caf27bc172458eaaf280cb489540e8328d7ab2",
+        "rev": "afd271f5180efedb537e2a35b6dfb44dde716a23",
         "type": "github"
       },
       "original": {
